@@ -723,6 +723,7 @@ input,select{background:var(--panel2);border:1px solid var(--inline);border-radi
       <div class="seg homeseg" id="homeSeg" role="group" aria-label="Ver" hidden><button type="button" data-home="eu" aria-pressed="true">Eu</button><button type="button" data-home="casa" aria-pressed="false" id="homeCasaBtn">Casa</button></div>
       <div class="view" id="casaPanel" hidden></div>
       <div class="card" id="ageAsk" hidden></div>
+      <div class="card" id="heardAsk" hidden></div>
       <button class="herostrip" id="heroStrip" type="button" hidden></button>
       <div class="piggy" id="piggy" hidden></div>
       <div class="card racecard" id="raceCard" hidden></div>
@@ -1805,6 +1806,9 @@ const AGES=[['0-3','Até 3 anos'],['4-6','4 a 6'],['7-10','7 a 10'],['11-14','11
 const ageChips=(cur,attr)=>AGES.map(([k,n])=>`<button type="button" ${attr}="${k}" aria-pressed="${cur===k}">${n}</button>`).join('');
 let newAge=null;
 function pendCount(){ const p=(state.pend||{})[today()]||{}; return Object.keys(p).length; }
+const HEARD=[['familia','Família ou amigo'],['loja','Vi na Play Store'],['redes','Redes sociais'],['outro','Outro'],['nd','Prefiro não dizer']];
+function renderHeardAsk(){ const el=$('heardAsk'); const show=!state.kid&&!state.heard&&(state.habits||[]).some(h=>!h.deleted); el.hidden=!show; if(!show) return;
+  el.innerHTML=`<b>Como você conheceu o app?</b><div class="small">Uma pergunta só, para sabermos onde divulgar. Aparece uma vez.</div><div class="agechips">${HEARD.map(([k,n])=>`<button type="button" data-heard="${k}">${n}</button>`).join('')}</div>`; }
 function renderAgeAsk(){ const el=$('ageAsk'); const show=!!state.kid&&!state.ageBand; el.hidden=!show; if(!show) return;
   el.innerHTML=`<b>Qual a idade de ${esc(state.name||'quem joga aqui')}?</b><div class="small">Ajuda o app a sugerir hábitos certos para a idade.</div><div class="agechips">${ageChips(null,'data-ageset')}</div>`; }
 /* Painel da casa: o adulto marca o dia dos outros perfis da conta sem trocar de perfil */
@@ -2580,7 +2584,7 @@ const KID_TRAITS={escola:'Vou à escola',esporte:'Faço esporte',lergosto:'Gosto
 const CATALOG=[
   {id:'agua',name:'Beber água',attr:'vigor',xp:20,target:6,unit:'copos',b:'m',tags:['fora','casa','exercicio'],aims:['emagrecer']},
   {id:'cafe',name:'Café da manhã com a família',attr:'familia',xp:20,target:1,b:'m',tags:['filhos'],aims:['familia']},
-  {id:'mochila',name:'Arrumar a mochila das crianças',attr:'familia',xp:10,target:1,b:'m',tags:['filhos'],aims:[]},
+  {id:'mochila',name:'Arrumar a mochila das crianças',attr:'familia',xp:10,target:1,b:'m',tags:['filhos'],ages:['7-10','11-14','15-17'],aims:[]},
   {id:'alongar',name:'Alongar 10 min',attr:'equilibrio',xp:10,target:1,b:'m',tags:['cedo','casa'],aims:['sono']},
   {id:'caminhar',name:'Caminhar ou correr 30 min',attr:'vigor',xp:40,target:1,b:'m',tags:['exercicio','cedo'],aims:['emagrecer']},
   {id:'musc',name:'Musculação',attr:'forca',xp:40,target:1,b:'t',tags:['exercicio'],aims:['forca']},
@@ -2596,33 +2600,33 @@ const CATALOG=[
   {id:'sono',name:'Dormir antes da meia-noite',attr:'equilibrio',xp:20,target:1,b:'n',tags:['cedo','fora'],aims:['sono']}
 ];
 const KID_CATALOG=[
-  {id:'dentes',name:'Escovar os dentes',attr:'equilibrio',xp:10,target:2,unit:'vezes',b:'m',tags:['escola'],aims:['kdormir']},
-  {id:'cama',name:'Arrumar a cama',attr:'forca',xp:10,target:1,b:'m',tags:['escola'],aims:['kajudar']},
-  {id:'aguak',name:'Beber água',attr:'vigor',xp:10,target:4,unit:'copos',b:'m',tags:['esporte'],aims:['kmexer']},
-  {id:'deverk',name:'Fazer o dever de casa',attr:'mente',xp:20,target:1,b:'t',tags:['escola'],aims:['kler']},
-  {id:'brincarfora',name:'Brincar ao ar livre',attr:'vigor',xp:20,target:1,b:'t',tags:['esporte','muitatela'],aims:['kmexer']},
-  {id:'esporte',name:'Fazer um esporte',attr:'forca',xp:20,target:1,b:'t',tags:['esporte'],aims:['kmexer']},
-  {id:'ajudar',name:'Ajudar em casa',attr:'familia',xp:20,target:1,b:'t',tags:[],aims:['kajudar']},
-  {id:'lerk',name:'Ler 10 minutos',attr:'mente',xp:20,target:1,b:'n',tags:['lergosto'],aims:['kler']},
-  {id:'quarto',name:'Arrumar o quarto',attr:'forca',xp:20,target:1,b:'n',tags:[],aims:['kajudar']},
-  {id:'banho',name:'Tomar banho sem reclamar',attr:'equilibrio',xp:10,target:1,b:'n',tags:[],aims:['kdormir']},
-  {id:'tela',name:'Tempo de tela',attr:'equilibrio',xp:30,target:1,kind:'avoid',mode:'reduce',start:4,goal:2,unit:'horas',b:'n',tags:['muitatela'],aims:['ktela']},
-  {id:'dormir',name:'Dormir no horário',attr:'equilibrio',xp:20,target:1,b:'n',tags:['escola'],aims:['kdormir']}
+  {id:'dentes',name:'Escovar os dentes',attr:'equilibrio',xp:10,target:2,unit:'vezes',b:'m',tags:['escola'],ages:['0-3','4-6','7-10','11-14','15-17'],aims:['kdormir']},
+  {id:'cama',name:'Arrumar a cama',attr:'forca',xp:10,target:1,b:'m',tags:['escola'],ages:['4-6','7-10'],aims:['kajudar']},
+  {id:'aguak',name:'Beber água',attr:'vigor',xp:10,target:4,unit:'copos',b:'m',tags:['esporte'],ages:['4-6','7-10','11-14'],aims:['kmexer']},
+  {id:'deverk',name:'Fazer o dever de casa',attr:'mente',xp:20,target:1,b:'t',tags:['escola'],ages:['7-10','11-14','15-17'],aims:['kler']},
+  {id:'brincarfora',name:'Brincar ao ar livre',attr:'vigor',xp:20,target:1,b:'t',tags:['esporte','muitatela'],ages:['0-3','4-6','7-10'],aims:['kmexer']},
+  {id:'esporte',name:'Fazer um esporte',attr:'forca',xp:20,target:1,b:'t',tags:['esporte'],ages:['7-10','11-14','15-17'],aims:['kmexer']},
+  {id:'ajudar',name:'Ajudar em casa',attr:'familia',xp:20,target:1,b:'t',tags:[],ages:['4-6','7-10','11-14','15-17'],aims:['kajudar']},
+  {id:'lerk',name:'Ler 10 minutos',attr:'mente',xp:20,target:1,b:'n',tags:['lergosto'],ages:['7-10','11-14','15-17'],aims:['kler']},
+  {id:'quarto',name:'Arrumar o quarto',attr:'forca',xp:20,target:1,b:'n',tags:[],ages:['7-10','11-14','15-17'],aims:['kajudar']},
+  {id:'banho',name:'Tomar banho sem reclamar',attr:'equilibrio',xp:10,target:1,b:'n',tags:[],ages:['0-3','4-6','7-10'],aims:['kdormir']},
+  {id:'tela',name:'Tempo de tela',attr:'equilibrio',xp:30,target:1,kind:'avoid',mode:'reduce',start:4,goal:2,unit:'horas',b:'n',tags:['muitatela'],ages:['7-10','11-14','15-17'],aims:['ktela']},
+  {id:'dormir',name:'Dormir no horário',attr:'equilibrio',xp:20,target:1,b:'n',tags:['escola'],ages:['0-3','4-6','7-10','11-14','15-17'],aims:['kdormir']}
 ];
 const KID_MORE=[
-  {id:'cafek',name:'Tomar café da manhã',attr:'vigor',xp:10,target:1,b:'m',tags:[],aims:[]},
-  {id:'roupa',name:'Me vestir sozinho',attr:'forca',xp:10,target:1,b:'m',tags:['escola'],aims:['kajudar']},
-  {id:'pet',name:'Dar comida ao pet',attr:'familia',xp:10,target:1,b:'m',tags:[],aims:['kajudar']},
-  {id:'maos',name:'Lavar as mãos antes de comer',attr:'equilibrio',xp:10,target:1,b:'t',tags:[],aims:[]},
-  {id:'brinq',name:'Guardar os brinquedos',attr:'forca',xp:10,target:1,b:'t',tags:[],aims:['kajudar']},
-  {id:'instr',name:'Treinar um instrumento',attr:'mente',xp:20,target:1,b:'t',tags:[],aims:['kler']},
-  {id:'arte',name:'Desenhar ou pintar',attr:'mente',xp:10,target:1,b:'t',tags:['muitatela'],aims:[]},
+  {id:'cafek',name:'Tomar café da manhã',attr:'vigor',xp:10,target:1,b:'m',tags:[],ages:['0-3','4-6','7-10'],aims:[]},
+  {id:'roupa',name:'Me vestir sozinho',attr:'forca',xp:10,target:1,b:'m',tags:['escola'],ages:['4-6','7-10'],aims:['kajudar']},
+  {id:'pet',name:'Dar comida ao pet',attr:'familia',xp:10,target:1,b:'m',tags:[],ages:['4-6','7-10','11-14'],aims:['kajudar']},
+  {id:'maos',name:'Lavar as mãos antes de comer',attr:'equilibrio',xp:10,target:1,b:'t',tags:[],ages:['0-3','4-6'],aims:[]},
+  {id:'brinq',name:'Guardar os brinquedos',attr:'forca',xp:10,target:1,b:'t',tags:[],ages:['0-3','4-6','7-10'],aims:['kajudar']},
+  {id:'instr',name:'Treinar um instrumento',attr:'mente',xp:20,target:1,b:'t',tags:[],ages:['7-10','11-14','15-17'],aims:['kler']},
+  {id:'arte',name:'Desenhar ou pintar',attr:'mente',xp:10,target:1,b:'t',tags:['muitatela'],ages:['0-3','4-6','7-10'],aims:[]},
   {id:'mochila',name:'Arrumar a mochila',attr:'forca',xp:10,target:1,b:'n',tags:['escola'],aims:['kajudar']},
-  {id:'gratidao',name:'Contar algo bom do dia',attr:'familia',xp:10,target:1,b:'n',tags:[],aims:['kdormir']}
+  {id:'gratidao',name:'Contar algo bom do dia',attr:'familia',xp:10,target:1,b:'n',tags:[],ages:['4-6','7-10','11-14'],aims:['kdormir']}
 ];
 let mdMore=false;
 const mdCat=()=>(state.kid?KID_CATALOG.concat(mdMore?KID_MORE:[]):CATALOG).concat(mdCustom);
-const mdScore=c=>(c.tags||[]).filter(t=>mdTraitSel.includes(t)).length+2*(c.aims||[]).filter(a=>aimSel.includes(a)).length;
+const mdScore=c=>(c.tags||[]).filter(t=>mdTraitSel.includes(t)).length+2*(c.aims||[]).filter(a=>aimSel.includes(a)).length+(state.kid&&state.ageBand&&(c.ages||[]).length&&(c.ages||[]).length<5&&c.ages.includes(state.ageBand)?1:0);
 function mdExisting(){ if(!aimEdit) return new Set(); return new Set(state.habits.filter(h=>!h.archived&&!h.deleted).map(h=>h.id)); }
 function mdStart(edit){ aimEdit=!!edit; mdStep=1; mdEdit=null; mdCustom=[]; mdPick={}; aimSel=edit?(state.aims||[]).slice():[]; mdTraitSel=edit?(state.traits||[]).slice():[]; }
 function renderAims(){
@@ -3289,7 +3293,7 @@ function render(){ if(swapping){ setTimeout(render,0); return; }
   if(aiming){ $('tour').hidden=true; $('daily').hidden=true; renderAims(); return; }
   if(picking){ $('daily').hidden=true; renderClassPick(); return; }
   checkHeroes(); renderFamBadge();
-  if(tab==='hoje'){ renderToday(c); renderHeroStrip(); renderPiggy(c); renderAgeAsk(); renderCasa(); renderRace(c); renderQuick(); renderTasks(); renderInvites(); renderEditMode(); }
+  if(tab==='hoje'){ renderToday(c); renderHeroStrip(); renderPiggy(c); renderAgeAsk(); renderHeardAsk(); renderCasa(); renderRace(c); renderQuick(); renderTasks(); renderInvites(); renderEditMode(); }
   if(tab==='obj'){ renderVices(c); renderGoals(); }
   if(tab==='cal') renderCal();
   if(tab==='char'){ document.querySelectorAll('.charseg [data-sub]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sub===charSub)); ['ficha','lendas','vis','hist'].forEach(k=>$('sub-'+k).hidden=k!==charSub);
@@ -3566,6 +3570,7 @@ $('af-save').addEventListener('click',()=>{ const n=capF($('af-name').value.trim
     else if(state.habits.filter(h=>!h.archived).length<MAXHABITS){ state.habits.push({id:'h'+Date.now().toString(36)+'f',name:cn.slice(0,60),attr:'familia',xp:10,target:1,block:$('af-block').value,created:today(),follow:{pid:id,kind:'hab',id:iid}}); syncTodaySum(); }
     save(); }
   $('addFor').hidden=true; if(ok) toast((afKind==='task'?'Tarefa criada':'Hábito criado')+(fol?'. O "Conferir" aparece na sua lista':'')); render(); });
+$('heardAsk').addEventListener('click',e=>{ const b=e.target.closest('[data-heard]'); if(!b) return; state.heard=b.dataset.heard; save(); render(); toast('Obrigado!'); });
 $('ageAsk').addEventListener('click',e=>{ const b=e.target.closest('[data-ageset]'); if(!b) return; state.ageBand=b.dataset.ageset; if(state.ageBand==='0-3'&&state.bossMode==='leve') state.bossMode='off'; save(); render(); toast('Idade salva'); });
 let newKRole=null; const syncKRole=()=>{ const cur=newKRole!=null?newKRole:(newFem?'Filha':'Filho'); document.querySelectorAll('#pf-krole [data-krole]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.krole===cur))); };
 $('pf-krole').addEventListener('click',e=>{ const b=e.target.closest('[data-krole]'); if(!b) return; newKRole=b.dataset.krole; syncKRole(); });
@@ -3595,7 +3600,7 @@ $('qaForm').addEventListener('submit',e=>{
 });
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-addquit]')) return; qaMode='quit'; qaPrev=null; if(tab!=='hoje') goTab('hoje'); homeMode='eu'; render(); setTimeout(()=>{ try{ $('qaForm').scrollIntoView({block:'center',behavior:'smooth'}); }catch(err){} $('qa-name').focus(); },60); });
 /* Sugestões e problemas enviados pelo app (lidos 1 vez por semana para a próxima rodada) */
-const APPVER='v21'; let fbKind='problema';
+const APPVER='v22'; let fbKind='problema';
 document.addEventListener('click',e=>{ if(!e.target.closest('[data-fb]')) return; fbKind='problema'; document.querySelectorAll('#fbKind [data-fbk]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fbk===fbKind))); $('fbText').value=''; $('fbBox').hidden=false; setTimeout(()=>$('fbText').focus(),50); });
 $('fbKind').addEventListener('click',e=>{ const b=e.target.closest('[data-fbk]'); if(!b) return; fbKind=b.dataset.fbk; document.querySelectorAll('#fbKind [data-fbk]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); });
 $('fbCancel').addEventListener('click',()=>{ $('fbBox').hidden=true; });
